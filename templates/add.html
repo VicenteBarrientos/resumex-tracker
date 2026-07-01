@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% set title = "Add Application" %}
+{% block main %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h3 class="mb-4">Add Job Application</h3>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">Company <span class="text-danger">*</span></label>
+        <input type="text" name="company" class="form-control" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Role / Title <span class="text-danger">*</span></label>
+        <input type="text" name="role" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Job URL</label>
+        <input type="url" name="job_url" class="form-control" placeholder="https://...">
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Saved">Saved</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">ResumeX Match Score (0–100)</label>
+          <input type="number" name="match_score" class="form-control" min="0" max="100" placeholder="e.g. 78">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="4" placeholder="Recruiter name, next steps, interview prep..."></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Application</button>
+        <a href="/" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

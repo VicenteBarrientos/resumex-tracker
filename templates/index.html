@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% set title = "Dashboard" %}
+{% block main %}
+<h2 class="mb-4">My Applications</h2>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2">
+    <div class="stat-card text-center p-3 rounded">
+      <div class="stat-number">{{ stats.total }}</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="stat-card stat-applied text-center p-3 rounded">
+      <div class="stat-number">{{ stats.applied }}</div>
+      <div class="stat-label">Applied</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="stat-card stat-interview text-center p-3 rounded">
+      <div class="stat-number">{{ stats.interview }}</div>
+      <div class="stat-label">Interview</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="stat-card stat-offer text-center p-3 rounded">
+      <div class="stat-number">{{ stats.offer }}</div>
+      <div class="stat-label">Offer</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="stat-card stat-rejected text-center p-3 rounded">
+      <div class="stat-number">{{ stats.rejected }}</div>
+      <div class="stat-label">Rejected</div>
+    </div>
+  </div>
+</div>
+{% if applications %}
+<div class="mb-3">
+  <input type="text" id="filterInput" class="form-control" placeholder="Filter by company, role, or status...">
+</div>
+<div class="table-responsive">
+  <table class="table table-hover align-middle" id="appTable">
+    <thead class="table-dark">
+      <tr>
+        <th>Company</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Match Score</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td><strong>{{ app.company }}</strong></td>
+        <td>{{ app.role }}</td>
+        <td><span class="badge status-{{ app.status | lower }}">{{ app.status }}</span></td>
+        <td>
+          {% if app.match_score is not none %}
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:8px;min-width:60px;">
+                <div class="progress-bar {% if app.match_score >= 70 %}bg-success{% elif app.match_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                     style="width:{{ app.match_score }}%"></div>
+              </div>
+              <span class="small">{{ app.match_score }}%</span>
+            </div>
+          {% else %}
+            <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+        <td class="text-muted small">{{ app.created_at[:10] }}</td>
+        <td>
+          <a href="/application/{{ app.id }}" class="btn btn-sm btn-outline-secondary">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <p class="fs-5">No applications yet.</p>
+  <a href="/add" class="btn btn-primary">Add your first job</a>
+</div>
+{% endif %}
+<script>
+document.getElementById("filterInput").addEventListener("input", function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll("#appTable tbody tr").forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% set title = application.company + " — " + application.role %}
+{% block main %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+  <h3 class="mb-0">{{ application.role }} <span class="text-muted fw-normal">at</span> {{ application.company }}</h3>
+</div>
+<div class="row">
+  <div class="col-md-8">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">Company</label>
+        <input type="text" name="company" class="form-control" value="{{ application.company }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Role</label>
+        <input type="text" name="role" class="form-control" value="{{ application.role }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Job URL</label>
+        <input type="url" name="job_url" class="form-control" value="{{ application.job_url or '' }}">
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            {% for s in ["Applied","Interview","Offer","Rejected","Saved"] %}
+            <option value="{{ s }}" {% if application.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Match Score</label>
+          <input type="number" name="match_score" class="form-control" min="0" max="100"
+                 value="{{ application.match_score if application.match_score is not none else '' }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="5">{{ application.notes or '' }}</textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Update</button>
+        {% if application.job_url %}
+        <a href="{{ application.job_url }}" target="_blank" class="btn btn-outline-secondary">View Job Post</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-danger mt-4 mt-md-0">
+      <div class="card-body">
+        <h6 class="text-danger">Danger Zone</h6>
+        <p class="small text-muted">This will permanently delete this application.</p>
+        <form method="post" action="/delete/{{ application.id }}"
+              onsubmit="return confirm('Delete this application?')">
+          <button type="submit" class="btn btn-sm btn-danger">Delete Application</button>
+        </form>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-body small text-muted">
+        <strong>Added:</strong> {{ application.created_at[:10] }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

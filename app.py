@@ -1,15 +1,24 @@
 import os
 from cs50 import SQL
+from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+load_dotenv()
+
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32)
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
+app.config["SESSION_USE_SIGNER"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 Session(app)
 
 db = SQL("sqlite:///resumex.db")
+
+ALLOWED_STATUSES = {"Saved", "Applied", "Interview", "Offer", "Rejected"}
 
 
 @app.after_request
@@ -114,6 +123,9 @@ def add():
         if not company or not role:
             flash("Company and role are required.", "danger")
             return render_template("add.html")
+        if status not in ALLOWED_STATUSES:
+            flash("Invalid application status.", "danger")
+            return render_template("add.html")
         score = None
         if match_score:
             try:
@@ -152,6 +164,9 @@ def detail(app_id):
         notes = request.form.get("notes", "").strip()
         if not company or not role:
             flash("Company and role are required.", "danger")
+            return render_template("detail.html", application=application)
+        if status not in ALLOWED_STATUSES:
+            flash("Invalid application status.", "danger")
             return render_template("detail.html", application=application)
         score = None
         if match_score:
